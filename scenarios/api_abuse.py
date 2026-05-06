@@ -14,17 +14,30 @@ def run(platform: SDSecPlatform | None = None, attacker_ip: str = "45.33.22.11",
     """Execute the API Abuse scenario end-to-end."""
     p = platform or SDSecPlatform()
 
-    # 1. Attacker sends massive flood of requests exceeding standard thresholds
-    # WAF logs each individual violation or a volumetric alert
-    p.vwaf.inspect("GET /api/v1/customer_records?offset=0", src_ip=attacker_ip, rule_id="WAF-RATE-001")
-    
-    # Send a volumetric event representing the massive rate
+    # 1. Attacker sends massive flood of requests exceeding standard thresholds.
+    #    First, run a sample request through the WAF rule engine (sanity check
+    #    that admin-style enumeration would also hit OWASP A01).
+    p.vwaf.inspect_request(
+        method="GET",
+        path="/api/v1/customer_records?role=admin",
+        src_ip=attacker_ip,
+    )
+
+    # Volumetric / rate-limit alert — represents WAF-RATE-001 firing.
     p.bus.publish(Event(
-        type=EventType.WAF_BLOCK,
+        type=EventType.WEB_ATTACK,
         source="vWAF-01",
         severity=Severity.HIGH,
-        message=f"Rate limit exceeded: {requests_count} req/min to /api/v1/customer_records from {attacker_ip}",
-        data={"src_ip": attacker_ip, "rate": requests_count, "endpoint": "/api/v1/customer_records"}
+        message=(
+            f"WAF-RATE-001 rate limit exceeded: {requests_count} req/min "
+            f"to /api/v1/customer_records from {attacker_ip}"
+        ),
+        data={
+            "rule": "WAF-RATE-001",
+            "src_ip": attacker_ip,
+            "rate": requests_count,
+            "endpoint": "/api/v1/customer_records",
+        },
     ))
 
     # 2. IAM flags multiple failed or anomalous token uses

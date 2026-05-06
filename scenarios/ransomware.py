@@ -13,30 +13,39 @@ def run(platform: SDSecPlatform | None = None, infected_endpoint: str = "ws-john
     """Execute the ransomware lateral movement scenario end-to-end."""
     p = platform or SDSecPlatform()
 
-    # 1. Anomalous encryption activity is detected (Simulated ML endpoint alert or EDR)
+    # 1. Anomalous encryption activity is detected (EDR endpoint telemetry)
     p.bus.publish(Event(
-        type=EventType.ML_ANOMALY,
+        type=EventType.EDR_TELEMETRY,
         source="EDR",
         severity=Severity.HIGH,
         message=f"Mass file encryption detected on {infected_endpoint}",
         data={"device": infected_endpoint, "action": "encrypt_sweep"}
     ))
 
-    # 2. Lateral Movement (SMB sweeps across the subnet)
+    # 2. Lateral Movement (SMB sweeps across the subnet) — payload carries
+    #    a known IOC ("mimikatz") so the vIDS signature engine fires.
     for i in range(lateral_targets):
         target = f"192.168.1.{50+i}"
-        # vIDS detects the signature
-        p.vids.inspect("Payload with EternalBlue or ransomware worm signature", src=infected_endpoint, dst=target)
+        p.vids.inspect(
+            f"SMB lateral sweep payload (mimikatz + cmd.exe) from {infected_endpoint}",
+            src=infected_endpoint,
+            dst=target,
+        )
 
-    # 3. Call out to C2 server for encryption keys
-    # Fire a firewall event showing suspicious external traffic
-    p.vfw.inspect(
-        f"POST /api/keyex HTTP/1.1",
-        src_ip=infected_endpoint,
-        dst_ip=c2_ip,
-        port=443,
-        proto="TCP"
-    )
+    # 3. Call out to C2 server for encryption keys — record suspicious egress
+    p.bus.publish(Event(
+        type=EventType.LARGE_OUTBOUND,
+        source="vFW-01",
+        severity=Severity.HIGH,
+        message=f"Suspicious C2 beacon {infected_endpoint} → {c2_ip}:443 (POST /api/keyex)",
+        data={
+            "src": infected_endpoint,
+            "dst": c2_ip,
+            "dst_port": 443,
+            "proto": "TCP",
+            "indicator": "ransomware_c2",
+        },
+    ))
 
     # 4. Trigger the SOAR Playbook
     # In a real environment, the Correlator would tie the EDR alert + IDS SMB sweep + FW C2 traffic
