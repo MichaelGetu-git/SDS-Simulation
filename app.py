@@ -91,7 +91,7 @@ with chart_col1:
         template="plotly_dark"
     )
     fig.update_layout(showlegend=False, margin=dict(l=0, r=0, t=10, b=0), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 with chart_col2:
     st.markdown("**Top event sources**")
@@ -105,7 +105,7 @@ with chart_col2:
         template="plotly_dark"
     )
     fig2.update_layout(margin=dict(l=0, r=0, t=10, b=0), plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width='stretch')
 
 st.markdown("---")
 
@@ -141,7 +141,7 @@ if not filtered.empty:
         template="plotly_dark",
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)"
     )
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width='stretch')
 
 # ── Live feed ───────────────────────────────────────────────────────
 st.markdown("### Recent events")
@@ -182,7 +182,7 @@ else:
             "Timeline steps": len(inc.timeline),
             "Opened at": time.strftime("%H:%M:%S", time.localtime(inc.created_at)),
         })
-    st.dataframe(pd.DataFrame(inc_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(inc_rows), width='stretch', hide_index=True)
 
     sel = st.selectbox(
         "Inspect incident timeline",

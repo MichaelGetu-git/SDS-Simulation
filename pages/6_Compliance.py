@@ -65,7 +65,7 @@ fig.update_layout(
     height=380, margin=dict(l=0, r=0, t=20, b=0),
     yaxis_title="Coverage (%)", yaxis_range=[0, 105],
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width='stretch')
 
 # ── Per-framework detail ───────────────────────────────────────────
 st.markdown("### Per-framework detail")
@@ -90,7 +90,7 @@ for r in results:
                     "Score": f"{ctrl.score:.0%}",
                     "Last tested": ctrl.last_tested or "—",
                 })
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, width='stretch', hide_index=True)
 
 st.markdown("---")
 
@@ -121,7 +121,7 @@ fig2 = px.imshow(
     labels=dict(color="Score"),
 )
 fig2.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width='stretch')
 
 st.caption(
     "Cells show the implementation score for each (control × framework) "

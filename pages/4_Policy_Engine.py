@@ -167,7 +167,7 @@ with tab_browse:
                 "Author": p.author,
                 "Frameworks": ", ".join(p.framework_tags),
             })
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, width='stretch', hide_index=True)
 
         sel = st.selectbox("Inspect VCS history", list(platform.policy_engine.policies.keys()))
         history = platform.repo.history(sel)
@@ -197,6 +197,6 @@ with tab_audit:
                 }
                 for e in platform.audit.entries
             ],
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
         )

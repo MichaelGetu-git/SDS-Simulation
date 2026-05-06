@@ -119,7 +119,7 @@ with c2:
             )
         )
         gauge.update_layout(height=240, margin=dict(l=0, r=0, t=30, b=0))
-        st.plotly_chart(gauge, use_container_width=True)
+        st.plotly_chart(gauge, width='stretch')
 
 st.markdown("---")
 
@@ -136,7 +136,7 @@ with c3:
         color_discrete_sequence=["#581c87"],
     )
     fig.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 with c4:
     st.markdown("### Registered user baselines")
@@ -148,7 +148,7 @@ with c4:
             for k, m, s in zip(base["keys"], base["mean"], base["std"]):
                 rows.append({"user": u, "feature": k,
                              "mean": round(m, 2), "std": round(s, 2)})
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, width='stretch', hide_index=True)
 
 st.markdown("---")
 
@@ -169,4 +169,4 @@ else:
             "confidence": f"{d.get('confidence', 0):.1%}",
             "anomaly_σ": d.get("anomaly_sigma", "?"),
         })
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width='stretch', hide_index=True)
